@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
-import type { RoleSlug } from "@/lib/roles";
+import { ROLES, type RoleSlug } from "@/lib/roles";
 import { OwnerDashboard } from "@/components/dashboard/pages/owner-dashboard";
 import { ManagerDashboard } from "@/components/dashboard/pages/manager-dashboard";
 import { ReceptionDashboard } from "@/components/dashboard/pages/reception-dashboard";
@@ -28,5 +28,12 @@ const PAGES: Record<RoleSlug, ComponentType> = {
 
 export function DashboardRouter({ role }: { role: RoleSlug }) {
   const Page = PAGES[role] ?? OwnerDashboard;
-  return <Page />;
+  const label = ROLES.find((definition) => definition.slug === role)?.label;
+
+  return (
+    <>
+      {label ? <title>{`${label} dashboard | Aurelia Hotel & Suites`}</title> : null}
+      <Page />
+    </>
+  );
 }

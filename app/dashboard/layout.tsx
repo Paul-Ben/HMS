@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// The dashboard is session-gated: every visit reads the current user's role
+// and permissions, so the route is rendered at request time. Instant
+// navigation validation does not apply to it.
+export const instant = false;
+
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <Suspense fallback={<PageLoading />}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -36,9 +37,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function RoomDetailPage({
+async function RoomDetail({
   params,
-}: PageProps<"/rooms/[slug]">) {
+}: Pick<PageProps<"/rooms/[slug]">, "params">) {
   const { slug } = await params;
   const category = CATEGORY_BY_SLUG[slug];
 
@@ -252,5 +253,17 @@ export default async function RoomDetailPage({
         </div>
       </section>
     </>
+  );
+}
+
+export default function RoomDetailPage({
+  params,
+}: PageProps<"/rooms/[slug]">) {
+  // The slug is URL data, so the room content is rendered inside a Suspense
+  // boundary and streams in after navigation.
+  return (
+    <Suspense fallback={null}>
+      <RoomDetail params={params} />
+    </Suspense>
   );
 }

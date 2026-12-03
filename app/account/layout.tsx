@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   description: "Your stay, folio and payment history at Aurelia Hotel & Suites.",
 };
 
+// The portal is session-gated: every visit reads the current guest's stay,
+// folio and payments, so the route is rendered at request time. Instant
+// navigation validation does not apply to it.
+export const instant = false;
+
 export default function AccountLayout({ children }: LayoutProps<"/account">) {
   return (
     <Suspense fallback={<PageLoading />}>
