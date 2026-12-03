@@ -3,15 +3,31 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Search, Users } from "lucide-react";
+import { addDaysIso, isValidIsoDate } from "@/lib/booking/dates";
+import { useHotelToday } from "@/lib/booking/use-hotel-today";
 
 export function AvailabilitySearch() {
   const router = useRouter();
-  const [checkIn, setCheckIn] = useState("2026-11-24");
-  const [checkOut, setCheckOut] = useState("2026-11-27");
+  const today = useHotelToday();
+  const [checkInValue, setCheckInValue] = useState<string | null>(null);
+  const [checkOutValue, setCheckOutValue] = useState<string | null>(null);
   const [guests, setGuests] = useState("2");
+
+  const defaultCheckIn = today ? addDaysIso(today, 1) : "";
+  const defaultCheckOut = defaultCheckIn ? addDaysIso(defaultCheckIn, 2) : "";
+  const checkIn = checkInValue ?? defaultCheckIn;
+  const checkOut = checkOutValue ?? defaultCheckOut;
+
+  function handleCheckInChange(value: string) {
+    setCheckInValue(value);
+    if (isValidIsoDate(value) && checkOut <= value) {
+      setCheckOutValue(addDaysIso(value, 1));
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!checkIn || !checkOut) return;
     const params = new URLSearchParams({ checkIn, checkOut, guests });
     router.push(`/book?${params.toString()}`);
   }
@@ -29,8 +45,8 @@ export function AvailabilitySearch() {
         <input
           type="date"
           value={checkIn}
-          min="2026-11-20"
-          onChange={(event) => setCheckIn(event.target.value)}
+          min={today || undefined}
+          onChange={(event) => handleCheckInChange(event.target.value)}
           className="w-full bg-transparent text-sm font-semibold text-navy outline-none"
         />
       </label>
@@ -42,8 +58,10 @@ export function AvailabilitySearch() {
         <input
           type="date"
           value={checkOut}
-          min={checkIn}
-          onChange={(event) => setCheckOut(event.target.value)}
+          min={
+            isValidIsoDate(checkIn) ? addDaysIso(checkIn, 1) : today || undefined
+          }
+          onChange={(event) => setCheckOutValue(event.target.value)}
           className="w-full bg-transparent text-sm font-semibold text-navy outline-none"
         />
       </label>

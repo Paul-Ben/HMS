@@ -31,6 +31,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Supabase auth callback, `requirePermission` route guards, dashboard access mapping and protected account/dashboard layouts.
 - Status pages for 401/403/404/errors, loading boundaries, empty-state component and `/api/health`.
 - Step-by-step external deployment runbook for Vercel, Supabase staging/production, Paystack, Resend, domain/DNS, monitoring and launch sign-off.
+- Public booking flow backed by the database: availability search through the `get_available_rooms` RPC and reservation creation through `create_reservation`, exposed as server actions in `features/booking/actions.ts`.
+- Booking wizard confirmation screen with the database reservation reference, authoritative total, required deposit and room-hold expiry.
+- Hotel-timezone date helpers (`lib/booking/dates.ts`) with validation for past stays, minimum nights and maximum stay length.
+- `HOTEL_CODE` and `NEXT_PUBLIC_HOTEL_TIMEZONE` environment helpers plus matching entries in `.env.example`.
+- Migration `0018_fix_cancel_reservation.sql`: working `cancel_reservation` RPC that releases the room, voids the accommodation charges and reverses the ledger entry.
+- Migration `0019_fix_void_adjustment_double_count.sql`: voids no longer double count, so a voided folio settles at zero instead of a negative balance.
 
 ### Changed
 - Initial project setup.
@@ -41,8 +47,17 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Clean migration replay verified on a temporary no-data Supabase project; all three pgTAP suites passed there before the project was deleted.
 - Phase 4 foundation implemented; `npm run lint`, `npm run typecheck` and `npm run build` pass with Cache Components, Partial Prefetching and experimental auth interrupts enabled.
 - G0, G1, G2 and Phase 4 stakeholder approval recorded.
+- Public booking wizard no longer simulates a booking: it searches live availability, holds a concrete room, persists the reservation, guest, folio and accommodation bill, and shows the reference returned by the database.
+- Home page availability search and the booking wizard default to a two-night stay calculated from the hotel timezone.
+- Root layout now sets `data-scroll-behavior="smooth"` so Next.js 16 keeps overriding smooth scrolling during route transitions.
+
+### Fixed
+- `cancel_reservation` no longer fails with "FOR UPDATE cannot be applied to the nullable side of an outer join"; it locks the reservation row directly, releases the room hold and room assignment, and a second cancellation is rejected.
+- Cancelling a reservation now voids the accommodation bill with a matching ledger reversal and closes the folio instead of leaving the guest liable for the whole stay.
+- Voids no longer double count: a voided bill used to leave the folio with a negative balance because both the voided items and a posted discount adjustment were subtracted.
 
 ### Known limitations
+- Public booking requests are persisted but payment is not: Paystack capture, deposit payment, confirmation email and automatic hold expiry are still open, so a reservation stays pending until the team confirms it.
 - Dashboard and guest-portal pages still use mocked data and local state; Paystack, email and exports are not wired.
 - Full end-to-end hotel UAT for G4 is still pending; Phase 4 auth runtime checks passed against the dev Supabase project.
 - G0, G1, G2 and Phase 4 stakeholder sign-off recorded on 22 November 2026; Q1–Q30 defaults still need reconfirmation before production.

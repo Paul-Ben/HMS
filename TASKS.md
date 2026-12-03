@@ -1,6 +1,6 @@
 # Delivery Tracker
 
-**Last updated:** 22 November 2026
+**Last updated:** 3 December 2026
 **Rules:** A task is complete only with working logic, persistence, authorisation, validation and tests. Statuses: Not Started · In Progress · Under Review · Testing · Completed · Blocked.
 
 ## Phase summary
@@ -8,8 +8,8 @@
 | Phase | Status | Notes |
 |---|---|---|
 | 1. Requirements and analysis | Completed (draft for approval) | Docs 01–14 produced; G0 pending stakeholder sign-off. |
-| 2. Interactive prototype | Complete · pending G1 | Public, guest and all role dashboards implemented; lint, typecheck and build pass. |
-| 3. Database and backend foundation | Under Review (G2 evidence complete) | Migrations `0001`–`0017` replayed cleanly on a fresh project; RLS, storage and concurrency suites green; stakeholder G2 approval pending. |
+| 2. Interactive prototype | Complete · pending G1 | Public, guest and all role dashboards implemented; public booking wizard now persists real reservations through the Supabase RPCs. |
+| 3. Database and backend foundation | Under Review (G2 evidence complete) | Migrations `0001`–`0019` applied; RLS, storage and concurrency suites green; stakeholder G2 approval pending. |
 | 4–12 | Not Started | Gated by prototype approval (G1) and remaining credentials. |
 
 ## Phase 1 — Requirements
@@ -39,7 +39,7 @@
 | Public site shell, header, footer | Completed | `components/site/*` |
 | Home page | Completed | `app/(public)/page.tsx` |
 | Rooms listing and detail | Completed | `app/(public)/rooms/*` |
-| Booking wizard with deposit/full choice | Completed | `app/(public)/book/*` |
+| Booking wizard with deposit/full choice | Completed | `app/(public)/book/*`, `components/public/booking-wizard.tsx`, `features/booking/actions.ts` — live availability and persisted reservations through `get_available_rooms` / `create_reservation` |
 | Dining and contact pages | Completed | `app/(public)/dining/*`, `app/(public)/contact/*` |
 | Guest portal | Completed | `app/account/*` |
 | Dashboard shell and role switcher | Completed | `components/dashboard/dashboard-shell.tsx`, `components/dashboard/dashboard-router.tsx` |
@@ -67,7 +67,7 @@
 | Billing, payments, ledger schema | Identity + reservations | Completed (provisional) |
 | F&B, laundry, inventory schema | Billing | Completed (provisional) |
 | Staff, attendance, handover schema | Identity | Completed (provisional) |
-| Views, RPCs, triggers, guards | Schema | Completed (`0013`–`0016` applied; synthetic operational smoke passed) |
+| Views, RPCs, triggers, guards | Schema | Completed (`0013`–`0016` applied; synthetic operational smoke passed; `0018`–`0019` fix reservation cancellation and folio void balances) |
 | Seed roles, permissions, settings, catalogs | Identity | Completed (provisional) |
 | RLS policies, staff-permission hardening and pgTAP suite | Schema + roles | Completed (32 assertions passing) |
 | Storage buckets and policies | Identity | Completed (`0017`; 15 assertions passing) |
@@ -92,7 +92,7 @@
 | Floors, categories, rooms, rates, images | Phase 4 | Not Started |
 | Room status grid and housekeeping | Rooms | Not Started |
 | Guest profiles, duplicate detection, merge | Phase 4 | Not Started |
-| Reservation create/modify/cancel/search | Holds RPC | Not Started |
+| Reservation create/modify/cancel/search | Holds RPC | In Progress (public web create/search/cancel verified against dev Supabase; dashboard flows, modify and confirm remain) |
 | Check-in and check-out | Reservation + folio | Not Started |
 | Maintenance and room release workflow | Rooms + housekeeping | Not Started |
 
@@ -162,7 +162,7 @@
 |---|---|---|
 | Unit/component coverage targets | All features | Not Started |
 | pgTAP RLS/constraint suite | Phase 3 | In Progress (RLS 32, storage 15, concurrency 14 green; full constraint matrix pending) |
-| E2E acceptance flows | All features | Not Started |
+| E2E acceptance flows | All features | In Progress (public booking flow verified in a browser against dev Supabase: availability, reservation, confirmation, cancellation) |
 | Payment replay/tamper tests | Phase 6 | Not Started |
 | Concurrency tests | Holds, stock, receipts | In Progress (contested room, payments, bill items and stock idempotency passing) |
 | Accessibility audit | Phase 10 | Not Started |
@@ -187,9 +187,9 @@
 
 | # | Criterion | Test evidence | Status |
 |---|---|---|---|
-| 1 | Anonymous reservations | E2E-01 | Not Started |
+| 1 | Anonymous reservations | E2E-01 | In Progress (browser booking creates reservation, folio, bill and room hold in dev Supabase; payment and email still open) |
 | 2 | Registered guest management | E2E-02 | Not Started |
-| 3 | Configurable deposits | Unit + E2E-01/09 | Not Started |
+| 3 | Configurable deposits | Unit + E2E-01/09 | In Progress (deposit percentage and hold minutes read from `booking_settings`; Paystack capture not wired) |
 | 4 | Pay outstanding bills anytime | E2E-01/03 | Not Started |
 | 5 | No double booking | DB concurrency test | Completed (one hold; second attempt rejected) |
 | 6 | Check-in/out | E2E-03 | Not Started |

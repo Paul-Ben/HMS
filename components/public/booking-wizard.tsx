@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -19,15 +19,35 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { CATEGORY_BY_SLUG, ROOM_CATEGORIES } from "@/lib/prototype-data";
+import { formatNaira, formatStayDate } from "@/lib/format";
 import {
-  CATEGORY_BY_SLUG,
-  ROOM_CATEGORIES,
-  ROOMS,
-} from "@/lib/prototype-data";
-import { formatNaira, formatStayDate, nightsBetween } from "@/lib/format";
+  addDaysIso,
+  formatDateTimeInZone,
+  isValidIsoDate,
+  nightsBetweenIso,
+  todayIso,
+} from "@/lib/booking/dates";
+import { useHotelToday } from "@/lib/booking/use-hotel-today";
+import { createBooking, searchAvailability } from "@/features/booking/actions";
+import type {
+  AvailabilityCategory,
+  AvailabilityData,
+  BookingConfirmation,
+} from "@/features/booking/types";
 import { cn } from "@/lib/utils";
 
 type Step = "stay" | "room" | "guest" | "done";
+
+type GuestForm = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  arrival: string;
+  requests: string;
+  consent: boolean;
+};
 
 const STEPS: { key: Step; label: string }[] = [
   { key: "stay", label: "Your stay" },
@@ -35,123 +55,320 @@ const STEPS: { key: Step; label: string }[] = [
   { key: "guest", label: "Guest details" },
 ];
 
+const FALLBACK_IMAGE = ROOM_CATEGORIES[0].image;
+const EMPTY_FORM: GuestForm = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  arrival: "14:00 – 16:00",
+  requests: "",
+  consent: false,
+};
+
+function initialAdults(searchParams: URLSearchParams) {
+  const value = Number(searchParams.get("guests") ?? "2");
+  if (!Number.isFinite(value)) return 2;
+  return Math.min(4, Math.max(1, Math.floor(value)));
+}
+
+function presentationFor(slug: string) {
+  return CATEGORY_BY_SLUG[slug] ?? null;
+}
+
+function describeRoom(category: AvailabilityCategory) {
+  const presentation = presentationFor(category.slug);
+  const bed = category.bedConfig ?? presentation?.bed;
+  const size = category.sizeSqm ?? presentation?.size;
+
+  return [bed, size ? `${size} sqm` : null, `up to ${category.maxOccupancy} guests`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function BookingWizard() {
   const searchParams = useSearchParams();
   const requestedRoom = searchParams.get("room");
-  const initialRoom =
-    requestedRoom && CATEGORY_BY_SLUG[requestedRoom] ? requestedRoom : "deluxe-king";
+  const today = useHotelToday();
+
+  const requestedCheckIn = searchParams.get("checkIn") ?? "";
+  const requestedCheckOut = searchParams.get("checkOut") ?? "";
+  const hasRequestedStay =
+    isValidIsoDate(requestedCheckIn) &&
+    isValidIsoDate(requestedCheckOut) &&
+    requestedCheckOut > requestedCheckIn &&
+    (!today || requestedCheckIn >= today);
+  const defaultCheckIn = today ? addDaysIso(today, 1) : "";
+  const defaultCheckOut = defaultCheckIn ? addDaysIso(defaultCheckIn, 2) : "";
 
   const [step, setStep] = useState<Step>("stay");
-  const [checkIn, setCheckIn] = useState(
-    searchParams.get("checkIn") ?? "2026-11-24",
-  );
-  const [checkOut, setCheckOut] = useState(
-    searchParams.get("checkOut") ?? "2026-11-27",
-  );
-  const [adults, setAdults] = useState(2);
+  const [checkInValue, setCheckInValue] = useState<string | null>(null);
+  const [checkOutValue, setCheckOutValue] = useState<string | null>(null);
+  const checkIn =
+    checkInValue ?? (hasRequestedStay ? requestedCheckIn : defaultCheckIn);
+  const checkOut =
+    checkOutValue ?? (hasRequestedStay ? requestedCheckOut : defaultCheckOut);
+  const [adults, setAdults] = useState(() => initialAdults(searchParams));
   const [children, setChildren] = useState(0);
-  const [selected, setSelected] = useState(initialRoom);
-  const [paymentOption, setPaymentOption] = useState<"deposit" | "full">("deposit");
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    arrival: "14:00 – 16:00",
-    requests: "",
-    consent: true,
-  });
+  const [selected, setSelected] = useState(
+    requestedRoom && presentationFor(requestedRoom) ? requestedRoom : "",
+  );
+  const [availability, setAvailability] = useState<AvailabilityData | null>(null);
+  const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(
+    null,
+  );
+  const [paymentOption, setPaymentOption] = useState<"deposit" | "full">(
+    "deposit",
+  );
+  const [form, setForm] = useState<GuestForm>({ ...EMPTY_FORM });
+  const [idempotencyKey, setIdempotencyKey] = useState("");
+  const [searching, setSearching] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
-  const [reference, setReference] = useState("");
 
-  const category = CATEGORY_BY_SLUG[selected];
-  const nights = nightsBetween(checkIn, checkOut);
   const guests = adults + children;
-  const subtotal = category.rate * nights;
-  const vat = Math.round(subtotal * 0.075);
+  const stayMatches =
+    availability !== null &&
+    availability.checkIn === checkIn &&
+    availability.checkOut === checkOut &&
+    availability.adults === adults &&
+    availability.children === children;
+  const activeAvailability = stayMatches ? availability : null;
+  const selectedCategory =
+    activeAvailability?.categories.find((item) => item.slug === selected) ??
+    null;
+  const presentation = presentationFor(selected);
+  const displayName = selectedCategory?.name ?? presentation?.name ?? "Your room";
+  const displayImage = presentation?.image ?? FALLBACK_IMAGE;
+
+  const validStay =
+    isValidIsoDate(checkIn) &&
+    isValidIsoDate(checkOut) &&
+    checkOut > checkIn;
+  const nights =
+    activeAvailability?.nights ??
+    (validStay ? nightsBetweenIso(checkIn, checkOut) : 1);
+  const nightlyRate = selectedCategory?.nightlyRate ?? presentation?.rate ?? 0;
+  const subtotal = nightlyRate * nights;
+  const taxRate = activeAvailability?.taxRate ?? 0;
+  const vat = Math.round(subtotal * taxRate) / 100;
   const total = subtotal + vat;
-  const deposit = Math.round(total * 0.3);
+  const depositPercentage = activeAvailability?.depositPercentage ?? 0;
+  const deposit = Math.round(total * depositPercentage) / 100;
   const amountDueNow = paymentOption === "deposit" ? deposit : total;
-  const balance = total - amountDueNow;
+  const balance = Math.max(total - amountDueNow, 0);
   const stepIndex = STEPS.findIndex((item) => item.key === step);
 
-  const availability = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const room of ROOMS) {
-      if (room.status === "available") {
-        counts[room.categorySlug] = (counts[room.categorySlug] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }, []);
-
   function moveTo(next: Step) {
-    setError("");
     setStep(next);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 180, behavior: "smooth" });
     }
   }
 
-  function validateStay() {
-    if (checkOut <= checkIn) {
-      setError("Check-out must be after check-in.");
-      return false;
+  function handleCheckInChange(value: string) {
+    setCheckInValue(value);
+    if (isValidIsoDate(value) && checkOut <= value) {
+      setCheckOutValue(addDaysIso(value, 1));
     }
-    if (guests > 4) {
-      setError("For more than four guests, please contact the hotel directly.");
-      return false;
-    }
-    return true;
   }
 
-  function handleStayContinue() {
-    if (validateStay()) {
-      moveTo("room");
+  function chooseCategory(data: AvailabilityData) {
+    const party = data.adults + data.children;
+    const available = data.categories.filter(
+      (category) => category.availableRooms > 0,
+    );
+    const fits = available.filter(
+      (category) => category.maxOccupancy >= party,
+    );
+    const current = fits.find((category) => category.slug === selected);
+
+    return current?.slug ?? fits[0]?.slug ?? available[0]?.slug ?? "";
+  }
+
+  async function handleStayContinue() {
+    setError("");
+
+    if (!isValidIsoDate(checkIn) || !isValidIsoDate(checkOut)) {
+      setError("Choose a valid arrival and departure date.");
+      return;
+    }
+    if (checkOut <= checkIn) {
+      setError("Check-out must be after check-in.");
+      return;
+    }
+    if (checkIn < (today || todayIso())) {
+      setError("Check-in cannot be in the past.");
+      return;
+    }
+
+    setSearching(true);
+    const result = await searchAvailability({
+      checkIn,
+      checkOut,
+      adults,
+      children,
+    });
+    setSearching(false);
+
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+
+    const data = result.data;
+    const available = data.categories.filter(
+      (category) => category.availableRooms > 0,
+    );
+
+    if (available.length === 0) {
+      setAvailability(data);
+      setError(
+        "No rooms are available for those dates. Try different dates or call the hotel.",
+      );
+      return;
+    }
+
+    const nextSelected = chooseCategory(data);
+    setAvailability(data);
+    if (nextSelected) setSelected(nextSelected);
+    moveTo("room");
+
+    if (data.categories.every((category) => category.maxOccupancy < guests)) {
+      setError(
+        "No single room sleeps that many guests. Please reduce the party or contact the hotel.",
+      );
     }
   }
 
   function handleRoomContinue() {
-    const chosen = CATEGORY_BY_SLUG[selected];
-    if (guests > chosen.occupancy) {
+    setError("");
+
+    if (!selectedCategory) {
+      setError("Choose a room to continue.");
+      return;
+    }
+    if (selectedCategory.availableRooms === 0) {
+      setError("That room type has just sold out. Please choose another.");
+      return;
+    }
+    if (guests > selectedCategory.maxOccupancy) {
       setError(
-        `${chosen.name} sleeps up to ${chosen.occupancy}. Please choose a larger room or split the party.`,
+        `${selectedCategory.name} sleeps up to ${selectedCategory.maxOccupancy}. Please choose a larger room or split the party.`,
       );
       return;
     }
+
+    setIdempotencyKey(crypto.randomUUID());
     moveTo("guest");
   }
 
-  function handleConfirm(event: React.FormEvent<HTMLFormElement>) {
+  async function refreshAvailability(message: string) {
+    const result = await searchAvailability({
+      checkIn,
+      checkOut,
+      adults,
+      children,
+    });
+
+    if (result.ok) {
+      setAvailability(result.data);
+      const nextSelected = result.data.categories.find(
+        (category) => category.slug === selected && category.availableRooms > 0,
+      );
+      const fallbackSlug = chooseCategory(result.data);
+      setSelected(nextSelected?.slug ?? (fallbackSlug || selected));
+    }
+
+    moveTo("room");
+    setError(message);
+  }
+
+  async function handleConfirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
-    if (!form.firstName || !form.lastName || !form.email || !form.phone) {
-      setError("Please add the lead guest's name, email and phone number.");
+    if (!selectedCategory || !activeAvailability) {
+      moveTo("room");
+      setError("Choose a room again so we can check live availability.");
+      return;
+    }
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setError("Please add the lead guest's first and last name.");
+      return;
+    }
+    if (!form.email.trim() || !form.phone.trim()) {
+      setError("Please add the lead guest's email and phone number.");
       return;
     }
     if (!form.consent) {
       setError("Please accept the booking and cancellation terms.");
       return;
     }
+    if (!idempotencyKey) {
+      setError("Refresh the page and try again.");
+      return;
+    }
 
     setProcessing(true);
-    const newReference = `AUR-2026-${Math.floor(1100 + Math.random() * 800)}`;
-    setTimeout(() => {
-      setReference(newReference);
-      setProcessing(false);
-      setStep("done");
-      toast.success(
-        paymentOption === "deposit"
-          ? "Deposit received. Your room is held."
-          : "Payment received. Your stay is confirmed.",
-      );
+    const result = await createBooking({
+      checkIn,
+      checkOut,
+      adults,
+      children,
+      categorySlug: selectedCategory.slug,
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      arrival: form.arrival,
+      requests: form.requests.trim(),
+      paymentOption,
+      consent: form.consent,
+      idempotencyKey,
+    });
+    setProcessing(false);
+
+    if (!result.ok) {
+      if (
+        /sold out|no longer available|just taken|room is not available/i.test(
+          result.message,
+        )
+      ) {
+        await refreshAvailability(
+          "That room was taken while you were booking. Choose another room and try again.",
+        );
+        return;
+      }
+      setError(result.message);
+      return;
+    }
+
+    setConfirmation(result.data);
+    setStep("done");
+    toast.success(`Reservation received · ${result.data.reference}`);
+    if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 1100);
+    }
   }
 
-  if (step === "done") {
+  function startAnotherBooking() {
+    setStep("stay");
+    setConfirmation(null);
+    setAvailability(null);
+    setSelected(requestedRoom && presentationFor(requestedRoom) ? requestedRoom : "");
+    setForm({ ...EMPTY_FORM });
+    setIdempotencyKey("");
+    setPaymentOption("deposit");
+    setError("");
+    setProcessing(false);
+    setSearching(false);
+  }
+
+  if (step === "done" && confirmation) {
+    const amountLabel =
+      confirmation.paymentOption === "deposit" ? "Deposit due" : "Total due";
+
     return (
       <div className="mx-auto max-w-3xl">
         <div className="surface-card overflow-hidden">
@@ -160,13 +377,16 @@ export function BookingWizard() {
               <CheckCircle2 className="size-8" />
             </span>
             <p className="mt-6 text-[10px] font-semibold tracking-[0.28em] text-gold uppercase">
-              Booking confirmed
+              Reservation received
             </p>
-            <h2 className="mt-3 font-heading text-4xl">We will see you soon.</h2>
+            <h2 className="mt-3 font-heading text-4xl">We have your request.</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/55">
-              A confirmation and receipt are on their way to {form.email}. Your
-              reference is{" "}
-              <span className="font-semibold text-gold-soft">{reference}</span>.
+              Your reference is{" "}
+              <span className="font-semibold text-gold-soft">
+                {confirmation.reference}
+              </span>
+              . Our team will confirm your stay and send payment instructions to{" "}
+              {form.email}.
             </p>
           </div>
 
@@ -178,10 +398,19 @@ export function BookingWizard() {
                   <div className="flex items-start gap-3">
                     <BedDouble className="mt-0.5 size-4 shrink-0 text-gold" />
                     <div>
-                      <p className="font-semibold text-navy">{category.name}</p>
+                      <p className="font-semibold text-navy">
+                        {confirmation.categoryName}
+                        {confirmation.roomNumber
+                          ? ` · Room ${confirmation.roomNumber}`
+                          : ""}
+                      </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {nights} {nights === 1 ? "night" : "nights"} · {guests}{" "}
-                        {guests === 1 ? "guest" : "guests"}
+                        {confirmation.nights}{" "}
+                        {confirmation.nights === 1 ? "night" : "nights"} ·{" "}
+                        {confirmation.adults + confirmation.children}{" "}
+                        {confirmation.adults + confirmation.children === 1
+                          ? "guest"
+                          : "guests"}
                       </p>
                     </div>
                   </div>
@@ -189,10 +418,12 @@ export function BookingWizard() {
                     <CalendarDays className="mt-0.5 size-4 shrink-0 text-gold" />
                     <div>
                       <p className="font-semibold text-navy">
-                        {formatStayDate(checkIn)} → {formatStayDate(checkOut)}
+                        {formatStayDate(confirmation.checkIn)} →{" "}
+                        {formatStayDate(confirmation.checkOut)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        Check-in 14:00 · Check-out 12:00
+                        Check-in {activeAvailability?.checkInTime ?? "14:00"} ·
+                        Check-out {activeAvailability?.checkOutTime ?? "12:00"}
                       </p>
                     </div>
                   </div>
@@ -215,57 +446,47 @@ export function BookingWizard() {
                   Payment
                 </p>
                 <p className="mt-2 font-heading text-3xl text-navy">
-                  {formatNaira(amountDueNow)}
+                  {formatNaira(confirmation.amountDue)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {paymentOption === "deposit"
-                    ? "30% deposit paid · balance due at check-in"
-                    : "Paid in full · nothing due at check-in"}
+                  {amountLabel} · payment pending
                 </p>
-                {balance > 0 && (
+                {confirmation.balance > 0 && (
                   <p className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
                     <span className="text-muted-foreground">Balance</span>
                     <span className="font-semibold text-navy">
-                      {formatNaira(balance)}
+                      {formatNaira(confirmation.balance)}
                     </span>
                   </p>
                 )}
-                <p className="mt-4 flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                  <Lock className="size-3 text-sage" />
-                  Simulated Paystack payment · no money moved
+                {confirmation.holdExpiresAt && (
+                  <p className="mt-4 flex items-start gap-1.5 border-t border-border pt-3 text-[10px] leading-5 text-muted-foreground">
+                    <Lock className="mt-0.5 size-3 shrink-0 text-sage" />
+                    Room held until{" "}
+                    {formatDateTimeInZone(
+                      confirmation.holdExpiresAt,
+                      confirmation.timeZone,
+                    )}
+                    .
+                  </p>
+                )}
+                <p className="mt-2 text-[10px] leading-5 text-muted-foreground">
+                  No payment has been taken online.
                 </p>
               </div>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3 border-t border-border pt-6">
               <Link
-                href="/account"
-                className="inline-flex h-11 items-center rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
-              >
-                Open guest portal
-              </Link>
-              <Link
                 href="/"
-                className="inline-flex h-11 items-center rounded-full border border-border px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
+                className="inline-flex h-11 items-center rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
               >
                 Back to the hotel
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  setStep("stay");
-                  setReference("");
-                  setForm({
-                    firstName: "",
-                    lastName: "",
-                    email: "",
-                    phone: "",
-                    arrival: "14:00 – 16:00",
-                    requests: "",
-                    consent: true,
-                  });
-                }}
-                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-navy"
+                onClick={startAnotherBooking}
+                className="inline-flex h-11 items-center rounded-full border border-border px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
               >
                 Make another booking
               </button>
@@ -329,8 +550,8 @@ export function BookingWizard() {
                   <input
                     type="date"
                     value={checkIn}
-                    min="2026-11-20"
-                    onChange={(event) => setCheckIn(event.target.value)}
+                    min={today || undefined}
+                    onChange={(event) => handleCheckInChange(event.target.value)}
                     className="input-luxe"
                   />
                 </label>
@@ -339,8 +560,12 @@ export function BookingWizard() {
                   <input
                     type="date"
                     value={checkOut}
-                    min={checkIn}
-                    onChange={(event) => setCheckOut(event.target.value)}
+                    min={
+                      isValidIsoDate(checkIn)
+                        ? addDaysIso(checkIn, 1)
+                        : today || undefined
+                    }
+                    onChange={(event) => setCheckOutValue(event.target.value)}
                     className="input-luxe"
                   />
                 </label>
@@ -380,41 +605,51 @@ export function BookingWizard() {
                 priority room allocation.
               </div>
 
-              {error && <p className="mt-4 text-xs font-medium text-destructive">{error}</p>}
+              {error && (
+                <p className="mt-4 text-xs font-medium text-destructive">
+                  {error}
+                </p>
+              )}
 
               <button
                 type="button"
                 onClick={handleStayContinue}
-                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+                disabled={searching}
+                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-70"
               >
-                Choose a room
+                {searching ? "Checking availability…" : "Choose a room"}
                 <ArrowRight className="size-4" />
               </button>
             </div>
           )}
 
-          {step === "room" && (
+          {step === "room" && activeAvailability && (
             <div>
               <p className="eyebrow">Step two</p>
               <h2 className="mt-2 font-heading text-3xl text-navy">
                 Pick your room.
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                {nights} {nights === 1 ? "night" : "nights"} · {guests}{" "}
-                {guests === 1 ? "guest" : "guests"} · {formatStayDate(checkIn)} to{" "}
-                {formatStayDate(checkOut)}
+                {activeAvailability.nights}{" "}
+                {activeAvailability.nights === 1 ? "night" : "nights"} · {guests}{" "}
+                {guests === 1 ? "guest" : "guests"} ·{" "}
+                {formatStayDate(checkIn)} to {formatStayDate(checkOut)}
               </p>
 
               <div className="mt-6 space-y-3">
-                {ROOM_CATEGORIES.map((roomCategory) => {
+                {activeAvailability.categories.map((roomCategory) => {
                   const isSelected = selected === roomCategory.slug;
-                  const available = availability[roomCategory.slug] ?? 0;
-                  const tooSmall = guests > roomCategory.occupancy;
+                  const available = roomCategory.availableRooms;
+                  const tooSmall = guests > roomCategory.maxOccupancy;
+                  const soldOut = available === 0;
+                  const image =
+                    presentationFor(roomCategory.slug)?.image ?? FALLBACK_IMAGE;
 
                   return (
                     <button
                       key={roomCategory.slug}
                       type="button"
+                      disabled={tooSmall || soldOut}
                       onClick={() => {
                         setSelected(roomCategory.slug);
                         setError("");
@@ -424,11 +659,13 @@ export function BookingWizard() {
                         isSelected
                           ? "border-gold bg-gold/5 ring-1 ring-gold/40"
                           : "border-border bg-white hover:border-gold/50",
+                        (tooSmall || soldOut) &&
+                          "cursor-not-allowed opacity-55 hover:border-border",
                       )}
                     >
                       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl sm:size-28">
                         <Image
-                          src={roomCategory.image}
+                          src={image}
                           alt={roomCategory.name}
                           fill
                           sizes="112px"
@@ -453,32 +690,33 @@ export function BookingWizard() {
                             </span>
                           </div>
                           <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                            {roomCategory.bed} · {roomCategory.size} sqm · up to{" "}
-                            {roomCategory.occupancy} guests
+                            {describeRoom(roomCategory)}
                           </p>
                         </div>
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs">
                             <span className="font-bold text-navy">
-                              {formatNaira(roomCategory.rate)}
+                              {formatNaira(roomCategory.nightlyRate)}
                             </span>
                             <span className="text-muted-foreground"> / night</span>
                           </p>
                           <span
                             className={cn(
                               "text-[10px] font-semibold tracking-[0.08em] uppercase",
-                              tooSmall
+                              tooSmall || soldOut
                                 ? "text-clay"
                                 : available <= 2
                                   ? "text-clay"
                                   : "text-sage",
                             )}
                           >
-                            {tooSmall
-                              ? "Too small for party"
-                              : available <= 2
-                                ? `${available} rooms left`
-                                : `${available} rooms available`}
+                            {soldOut
+                              ? "Sold out"
+                              : tooSmall
+                                ? "Too small for party"
+                                : available <= 2
+                                  ? `${available} ${available === 1 ? "room" : "rooms"} left`
+                                  : `${available} rooms available`}
                           </span>
                         </div>
                       </div>
@@ -487,7 +725,11 @@ export function BookingWizard() {
                 })}
               </div>
 
-              {error && <p className="mt-4 text-xs font-medium text-destructive">{error}</p>}
+              {error && (
+                <p className="mt-4 text-xs font-medium text-destructive">
+                  {error}
+                </p>
+              )}
 
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <button
@@ -510,7 +752,7 @@ export function BookingWizard() {
             </div>
           )}
 
-          {step === "guest" && (
+          {step === "guest" && activeAvailability && selectedCategory && (
             <form onSubmit={handleConfirm}>
               <p className="eyebrow">Step three</p>
               <h2 className="mt-2 font-heading text-3xl text-navy">
@@ -626,7 +868,7 @@ export function BookingWizard() {
                       </span>
                     </div>
                     <p className="mt-3 text-sm font-semibold text-navy">
-                      Pay 30% deposit
+                      Pay {depositPercentage}% deposit
                     </p>
                     <p className="mt-0.5 font-heading text-2xl text-navy">
                       {formatNaira(deposit)}
@@ -673,12 +915,16 @@ export function BookingWizard() {
                 />
                 <span>
                   I accept the booking terms and the cancellation policy: free
-                  cancellation until 48 hours before arrival, after which the
-                  first night is charged.
+                  cancellation until {activeAvailability.cancellationHours} hours
+                  before arrival, after which the first night is charged.
                 </span>
               </label>
 
-              {error && <p className="mt-4 text-xs font-medium text-destructive">{error}</p>}
+              {error && (
+                <p className="mt-4 text-xs font-medium text-destructive">
+                  {error}
+                </p>
+              )}
 
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <button
@@ -695,16 +941,13 @@ export function BookingWizard() {
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-gold px-6 text-sm font-semibold text-navy transition-colors hover:bg-gold-soft disabled:cursor-wait disabled:opacity-70"
                 >
                   <Lock className="size-4" />
-                  {processing
-                    ? "Securing your room…"
-                    : paymentOption === "deposit"
-                      ? `Pay ${formatNaira(deposit)} deposit`
-                      : `Pay ${formatNaira(total)}`}
+                  {processing ? "Creating your reservation…" : "Reserve your room"}
                 </button>
               </div>
-              <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <ShieldCheck className="size-3 text-sage" />
-                Prototype checkout · Paystack is simulated and no payment is taken
+              <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-5 text-muted-foreground">
+                <ShieldCheck className="mt-0.5 size-3 shrink-0 text-sage" />
+                No payment is taken online. Our team will confirm your stay and
+                send secure payment instructions.
               </p>
             </form>
           )}
@@ -713,8 +956,8 @@ export function BookingWizard() {
         <aside className="surface-card overflow-hidden lg:sticky lg:top-28">
           <div className="relative aspect-[16/9]">
             <Image
-              src={category.image}
-              alt={category.name}
+              src={displayImage}
+              alt={displayName}
               fill
               sizes="(min-width: 1024px) 32vw, 100vw"
               className="object-cover"
@@ -724,7 +967,7 @@ export function BookingWizard() {
               <p className="text-[10px] font-semibold tracking-[0.2em] text-gold uppercase">
                 Your selection
               </p>
-              <p className="mt-1 font-heading text-2xl">{category.name}</p>
+              <p className="mt-1 font-heading text-2xl">{displayName}</p>
             </div>
           </div>
           <div className="p-5">
@@ -732,58 +975,90 @@ export function BookingWizard() {
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted-foreground">Dates</span>
                 <span className="text-right text-xs font-semibold text-navy">
-                  {formatStayDate(checkIn)} → {formatStayDate(checkOut)}
+                  {isValidIsoDate(checkIn) && isValidIsoDate(checkOut)
+                    ? `${formatStayDate(checkIn)} → ${formatStayDate(checkOut)}`
+                    : "Choose your dates"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Guests</span>
                 <span className="font-semibold text-navy">{guests}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">
-                  {formatNaira(category.rate)} × {nights}{" "}
-                  {nights === 1 ? "night" : "nights"}
-                </span>
-                <span className="font-semibold text-navy">{formatNaira(subtotal)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">VAT (7.5%)</span>
-                <span className="font-semibold text-navy">{formatNaira(vat)}</span>
-              </div>
+              {activeAvailability && selectedCategory ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      {formatNaira(nightlyRate)} × {nights}{" "}
+                      {nights === 1 ? "night" : "nights"}
+                    </span>
+                    <span className="font-semibold text-navy">
+                      {formatNaira(subtotal)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      VAT ({taxRate}%)
+                    </span>
+                    <span className="font-semibold text-navy">
+                      {formatNaira(vat)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <p className="rounded-xl bg-ivory p-3 text-xs leading-5 text-muted-foreground">
+                  {presentation
+                    ? `From ${formatNaira(presentation.rate)} per night. Choose your dates to see live availability and the exact total.`
+                    : "Choose your dates to see live availability and the exact total."}
+                </p>
+              )}
             </div>
 
-            <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
-              <span className="text-sm font-semibold text-navy">Total</span>
-              <span className="font-heading text-2xl text-navy">{formatNaira(total)}</span>
-            </div>
-
-            {step === "guest" && (
-              <div className="mt-4 rounded-xl bg-ivory p-3.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Due now</span>
-                  <span className="font-bold text-navy">{formatNaira(amountDueNow)}</span>
+            {activeAvailability && selectedCategory && (
+              <>
+                <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
+                  <span className="text-sm font-semibold text-navy">Total</span>
+                  <span className="font-heading text-2xl text-navy">
+                    {formatNaira(total)}
+                  </span>
                 </div>
-                {balance > 0 && (
-                  <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">At check-in</span>
-                    <span className="font-semibold text-navy">{formatNaira(balance)}</span>
+
+                {step === "guest" && (
+                  <div className="mt-4 rounded-xl bg-ivory p-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">Due now</span>
+                      <span className="font-bold text-navy">
+                        {formatNaira(amountDueNow)}
+                      </span>
+                    </div>
+                    {balance > 0 && (
+                      <div className="mt-1.5 flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">
+                          At check-in
+                        </span>
+                        <span className="font-semibold text-navy">
+                          {formatNaira(balance)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
+              </>
             )}
 
             <div className="mt-5 space-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
               <p className="flex items-center gap-2">
                 <ShieldCheck className="size-3.5 text-sage" />
-                Free cancellation up to 48h before arrival
+                Free cancellation up to{" "}
+                {activeAvailability?.cancellationHours ?? 48}h before arrival
               </p>
               <p className="flex items-center gap-2">
                 <Lock className="size-3.5 text-sage" />
-                Secure payment via Paystack
+                Secure payment arranged with the hotel
               </p>
               <p className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 text-sage" />
-                Check-in 14:00 · Check-out 12:00
+                Check-in {activeAvailability?.checkInTime ?? "14:00"} · Check-out{" "}
+                {activeAvailability?.checkOutTime ?? "12:00"}
               </p>
             </div>
           </div>

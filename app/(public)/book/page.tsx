@@ -18,8 +18,9 @@ export default function BookPage() {
             Reserve your stay.
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-            A 30% deposit holds your room. The balance is settled at check-in,
-            and you can cancel free of charge until 48 hours before arrival.
+            Reserve online and our team will confirm your stay with secure
+            payment instructions. The balance is settled at check-in, and you can
+            cancel free of charge until 48 hours before arrival.
           </p>
         </div>
       </section>

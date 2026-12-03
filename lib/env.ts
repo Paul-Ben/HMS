@@ -28,3 +28,7 @@ export function getAppUrl(): string {
   }
   return "http://localhost:3000";
 }
+
+export function getHotelCode(): string {
+  return process.env.HOTEL_CODE?.trim() || "AUR";
+}
