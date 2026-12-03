@@ -1,4 +1,5 @@
 import { forbidden, unauthorized } from "next/navigation";
+import { connection } from "next/server";
 import type { RoleSlug } from "@/lib/roles";
 import { getAuthContext, type AuthContext } from "@/lib/auth/dal";
 
@@ -32,6 +33,12 @@ function hasAccess(context: AuthContext, rule: AccessRule): boolean {
 }
 
 export async function requireAuth(): Promise<AuthContext> {
+  // Reading the session reads the clock: the Supabase auth client checks token
+  // expiry while it loads a session. Cache Components treats that as an
+  // unstable value during a prerender, so protected routes are rendered at
+  // request time instead of being prerendered.
+  await connection();
+
   const context = await getAuthContext();
   if (!context) unauthorized();
   return context;

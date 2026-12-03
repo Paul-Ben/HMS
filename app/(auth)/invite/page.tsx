@@ -42,6 +42,10 @@ async function InviteForm() {
   );
 }
 
+// The invite page checks the current staff member's permissions, so it is
+// rendered at request time. Instant navigation validation does not apply.
+export const instant = false;
+
 export default function InvitePage() {
   return (
     <>

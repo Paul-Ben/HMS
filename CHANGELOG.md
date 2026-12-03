@@ -55,6 +55,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - `cancel_reservation` no longer fails with "FOR UPDATE cannot be applied to the nullable side of an outer join"; it locks the reservation row directly, releases the room hold and room assignment, and a second cancellation is rejected.
 - Cancelling a reservation now voids the accommodation bill with a matching ledger reversal and closes the folio instead of leaving the guest liable for the whole stay.
 - Voids no longer double count: a voided bill used to leave the folio with a negative balance because both the voided items and a posted discount adjustment were subtracted.
+- `/dashboard/[role]` no longer raises "Next.js encountered the unstable value `Date.now()` while prerendering" or "Blocking Route". The Supabase auth client reads the clock while it loads a session, so `requireAuth()` now calls `await connection()` and protected routes render at request time instead of during a prerender.
+- The dashboard role page no longer reads `params` outside `<Suspense>`, which removed the "URL data during prerendering or a navigation" validation error; the role-specific title is set client-side from the static layout metadata instead of `generateMetadata()`.
+- The room detail page no longer reads `params` outside `<Suspense>`, so `/rooms/[slug]` no longer reports a URL-data validation error.
+- Session-gated routes (`/dashboard`, `/dashboard/[role]`, `/account` and `/invite`) are marked `instant = false` so Next.js no longer tries to validate instant navigation for a route that must render at request time and can legitimately interrupt with a 401.
+- The guest portal moved from a `"use client"` page into `components/account/guest-portal.tsx`, leaving `app/account/page.tsx` as a server component that can declare route segment config; the portal still renders the same interface.
 
 ### Known limitations
 - Public booking requests are persisted but payment is not: Paystack capture, deposit payment, confirmation email and automatic hold expiry are still open, so a reservation stays pending until the team confirms it.
