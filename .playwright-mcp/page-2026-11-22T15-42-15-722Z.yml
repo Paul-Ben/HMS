@@ -1,0 +1,39 @@
+- generic [active] [ref=f7178e1]:
+  - main [ref=f7178e2]:
+    - generic [ref=f7178e3]:
+      - link "Aurelia Hotel & Suites home" [ref=f7178e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f7178e6]: A
+        - generic [ref=f7178e7]:
+          - generic [ref=f7178e8]: Aurelia
+          - generic [ref=f7178e9]: Hotel & Suites
+      - generic [ref=f7178e10]:
+        - generic [ref=f7178e11]:
+          - paragraph [ref=f7178e12]: Staff access
+          - heading "Invite a team member" [level=1] [ref=f7178e13]
+          - paragraph [ref=f7178e14]: Create a staff account with the right role and department access.
+        - generic [ref=f7178e15]:
+          - generic [ref=f7178e16]:
+            - generic [ref=f7178e17]: Full name
+            - textbox "Full name" [ref=f7178e18]:
+              - /placeholder: Amara Osei
+          - generic [ref=f7178e19]:
+            - generic [ref=f7178e20]: Email address
+            - textbox "Email address" [ref=f7178e21]:
+              - /placeholder: staff@example.com
+          - generic [ref=f7178e22]:
+            - generic [ref=f7178e23]: Role
+            - combobox "Role" [ref=f7178e24]:
+              - option "Manager" [selected]
+              - option "Receptionist"
+              - option "Housekeeping"
+              - option "Laundry"
+              - option "Kitchen"
+              - option "Bar"
+              - option "Waiter"
+              - option "Accountant"
+          - button "Send invitation" [ref=f7178e25]
+          - link "Back to dashboard" [ref=f7178e27] [cursor=pointer]:
+            - /url: /dashboard
+  - region "Notifications alt+T"
+  - alert [ref=f7178e28]

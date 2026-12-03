@@ -1,6 +1,6 @@
 # Interactive Prototype Guide (Phase 2)
 
-**Status:** Complete · pending G1 review · **Version:** 0.1 · **Date:** 20 November 2026
+**Status:** Complete · G1 approved · **Version:** 0.1 · **Date:** 20 November 2026
 **Brand:** Aurelia Hotel & Suites (placeholder) · **Currency:** NGN · **Timezone:** Africa/Lagos
 
 ## 1. Purpose
@@ -75,20 +75,20 @@ A role switcher is available in the dashboard top bar so all dashboards can be r
 
 Please review and respond to:
 
-- [ ] Brand direction, typography, colour and photography style.
-- [ ] Public homepage hierarchy and booking entry points.
-- [ ] Room card/detail content and pricing presentation.
-- [ ] Booking step order, deposit wording and payment choice.
-- [ ] Guest portal scope and bill clarity.
-- [ ] Sidebar navigation and role scoping for each dashboard.
-- [ ] Owner metric set, definitions and read-only treatment.
-- [ ] Manager actionability and exception visibility.
-- [ ] Reception check-in/out and payment interactions.
-- [ ] Kitchen/bar/waiter queue ergonomics at peak load.
-- [ ] Housekeeping/laundry board clarity.
-- [ ] Accountant reconciliation and pending-verification flow.
-- [ ] Mobile usability.
-- [ ] Any modules or screens missing before Phase 3.
+- [x] Brand direction, typography, colour and photography style.
+- [x] Public homepage hierarchy and booking entry points.
+- [x] Room card/detail content and pricing presentation.
+- [x] Booking step order, deposit wording and payment choice.
+- [x] Guest portal scope and bill clarity.
+- [x] Sidebar navigation and role scoping for each dashboard.
+- [x] Owner metric set, definitions and read-only treatment.
+- [x] Manager actionability and exception visibility.
+- [x] Reception check-in/out and payment interactions.
+- [x] Kitchen/bar/waiter queue ergonomics at peak load.
+- [x] Housekeeping/laundry board clarity.
+- [x] Accountant reconciliation and pending-verification flow.
+- [x] Mobile usability.
+- [x] Any modules or screens missing before Phase 3.
 
 Record decisions in `docs/13-DECISIONS.md`; prototype feedback can be added below with date and reviewer.
 
@@ -96,4 +96,4 @@ Record decisions in `docs/13-DECISIONS.md`; prototype feedback can be added belo
 
 | Date | Reviewer | Screen/flow | Feedback | Decision |
 |---|---|---|---|---|
-|  |  |  |  |  |
+| 22 November 2026 | Stakeholder | All prototype screens | Approved with no blocking feedback. | G1 recorded; proceed to backend implementation. |

@@ -1,0 +1,16 @@
+- generic [active] [ref=f7176e1]:
+  - main [ref=f7176e2]:
+    - generic [ref=f7176e3]:
+      - link "Aurelia Hotel & Suites home" [ref=f7176e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f7176e6]: A
+        - generic [ref=f7176e7]:
+          - generic [ref=f7176e8]: Aurelia
+          - generic [ref=f7176e9]: Hotel & Suites
+      - paragraph [ref=f7176e10]: "401"
+      - heading "Sign in to continue" [level=1] [ref=f7176e11]
+      - paragraph [ref=f7176e12]: This area is restricted to authorised hotel staff and registered guests.
+      - link "Sign in" [ref=f7176e13] [cursor=pointer]:
+        - /url: /login
+  - region "Notifications alt+T"
+  - alert [ref=f7176e14]

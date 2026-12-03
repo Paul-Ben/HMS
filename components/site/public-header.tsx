@@ -62,6 +62,15 @@ export function PublicHeader() {
               +234 800 000 0000
             </a>
             <Link
+              href="/login"
+              className={cn(
+                "text-xs font-semibold transition-colors",
+                overHero ? "text-white/80 hover:text-white" : "text-navy/70 hover:text-navy",
+              )}
+            >
+              Staff sign in
+            </Link>
+            <Link
               href="/book"
               className="inline-flex h-10 items-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-navy transition-colors hover:bg-gold-soft"
             >
@@ -124,6 +133,13 @@ export function PublicHeader() {
                 <Phone className="size-4" />
                 +234 800 000 0000
               </a>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="flex h-11 items-center justify-center rounded-full border border-border text-sm font-semibold text-navy"
+              >
+                Staff sign in
+              </Link>
               <Link
                 href="/book"
                 onClick={() => setOpen(false)}

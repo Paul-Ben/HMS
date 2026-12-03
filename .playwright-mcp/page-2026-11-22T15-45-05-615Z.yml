@@ -1,0 +1,32 @@
+- generic [active] [ref=f7179e1]:
+  - main [ref=f7179e483]:
+    - generic [ref=f7179e484]:
+      - link "Aurelia Hotel & Suites home" [ref=f7179e486] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f7179e487]: A
+        - generic [ref=f7179e488]:
+          - generic [ref=f7179e489]: Aurelia
+          - generic [ref=f7179e490]: Hotel & Suites
+      - generic [ref=f7179e491]:
+        - generic [ref=f7179e492]:
+          - paragraph [ref=f7179e493]: Secure access
+          - heading "Welcome back" [level=1] [ref=f7179e494]
+          - paragraph [ref=f7179e495]: Sign in to manage reservations, operations and your stay.
+        - generic [ref=f7179e496]:
+          - generic [ref=f7179e497]:
+            - generic [ref=f7179e498]: Email address
+            - textbox "Email address" [ref=f7179e499]:
+              - /placeholder: you@example.com
+          - generic [ref=f7179e500]:
+            - generic [ref=f7179e501]: Password
+            - textbox "Password" [ref=f7179e502]:
+              - /placeholder: ••••••••
+          - button "Sign in" [ref=f7179e503]
+          - generic [ref=f7179e505]:
+            - link "Forgot password?" [ref=f7179e506] [cursor=pointer]:
+              - /url: /forgot-password
+            - generic [aria-hidden] [ref=f7179e507]: ·
+            - link "Create a guest account" [ref=f7179e508] [cursor=pointer]:
+              - /url: /register
+  - region "Notifications alt+T"
+  - alert [ref=f7179e482]: Welcome back

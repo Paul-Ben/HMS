@@ -1,6 +1,6 @@
 # Architecture Decisions and Open Questions
 
-**Status:** Draft for approval · **Version:** 0.2 · **Date:** 22 November 2026
+**Status:** Approved for development · **Version:** 0.3 · **Date:** 22 November 2026
 
 ## Part A — Accepted decisions (proposed)
 
@@ -159,3 +159,9 @@ These are implementation defaults for local/dev work only. They are not stakehol
 - `0017_storage_policies.sql` adds six buckets with path-prefixed policies; storage helpers are `security definer` and room-image visibility is checked via `private.storage_room_is_public()`.
 - `supabase/tests/storage.sql` passes 15 pgTAP assertions and `supabase/tests/concurrency.sql` passes 14 pgTAP assertions, including one-winner contested-room exclusion; remote dev migrations `0001`–`0017` are in sync.
 - Migrations `0001`–`0017` were replayed cleanly on a temporary no-data Supabase project; all three pgTAP suites passed there and the temporary project was deleted.
+
+## Part E — Approval record
+
+| Date | Scope | Decision | Channel |
+|---|---|---|---|
+| 22 November 2026 | G0, G1, G2 and Phase 4 | Approved to proceed. Q1–Q30 defaults remain accepted for development and require confirmation before production. | Owner approval in session |

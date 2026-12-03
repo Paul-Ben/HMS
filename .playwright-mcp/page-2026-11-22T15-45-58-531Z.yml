@@ -1,0 +1,137 @@
+- generic [active] [ref=f7180e1]:
+  - generic [ref=f7180e2]:
+    - banner [ref=f7180e3]:
+      - generic [ref=f7180e4]:
+        - link "Aurelia Hotel & Suites home" [ref=f7180e5] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f7180e6]: A
+          - generic [ref=f7180e7]:
+            - generic [ref=f7180e8]: Aurelia
+            - generic [ref=f7180e9]: Hotel & Suites
+        - generic [ref=f7180e10]:
+          - link "Back to the hotel" [ref=f7180e11] [cursor=pointer]:
+            - /url: /
+          - link "Support" [ref=f7180e14] [cursor=pointer]:
+            - /url: /contact
+          - generic [ref=f7180e22]: AO
+    - main [ref=f7180e23]:
+      - generic [ref=f7180e24]:
+        - generic [ref=f7180e25]:
+          - generic [ref=f7180e26]:
+            - paragraph [ref=f7180e27]: Guest portal
+            - heading "Welcome back, Adaeze." [level=1] [ref=f7180e28]
+            - paragraph [ref=f7180e29]: Everything for your stay in one place.
+          - generic [ref=f7180e30]: Arriving today
+        - generic [ref=f7180e32]:
+          - generic [ref=f7180e33]:
+            - generic [ref=f7180e34]:
+              - generic [ref=f7180e35]:
+                - img "Premier Suite" [ref=f7180e36]
+                - generic [ref=f7180e38]:
+                  - generic [ref=f7180e39]:
+                    - paragraph [ref=f7180e40]: Your room
+                    - heading "Premier Suite" [level=2] [ref=f7180e41]
+                    - paragraph [ref=f7180e42]: Room 401 · Fourth floor · Victoria Island
+                  - generic [ref=f7180e46]: Confirmed
+              - generic [ref=f7180e47]:
+                - generic [ref=f7180e48]:
+                  - paragraph [ref=f7180e49]: Check in
+                  - paragraph [ref=f7180e50]: 20 Nov 2026
+                  - paragraph [ref=f7180e51]: From 14:00
+                - generic [ref=f7180e52]:
+                  - paragraph [ref=f7180e53]: Check out
+                  - paragraph [ref=f7180e54]: 23 Nov 2026
+                  - paragraph [ref=f7180e55]: By 12:00
+                - generic [ref=f7180e56]:
+                  - paragraph [ref=f7180e57]: Guests
+                  - paragraph [ref=f7180e58]: 2 adults
+                  - paragraph [ref=f7180e64]: 3 nights
+                - generic [ref=f7180e65]:
+                  - paragraph [ref=f7180e66]: Reference
+                  - paragraph [ref=f7180e67]: AUR-2026-1042
+                  - paragraph [ref=f7180e68]: Booking confirmed
+              - generic [ref=f7180e69]:
+                - button "Pay balance · ₦346,500" [ref=f7180e70]
+                - link "Message the concierge" [ref=f7180e73] [cursor=pointer]:
+                  - /url: /contact
+                - link "Request early check-in" [ref=f7180e77] [cursor=pointer]:
+                  - /url: /contact
+            - generic [ref=f7180e80]:
+              - generic [ref=f7180e81]:
+                - generic [ref=f7180e82]:
+                  - paragraph [ref=f7180e83]: Your folio
+                  - paragraph [ref=f7180e84]: Charges and payments for this stay
+                - button "Download PDF" [ref=f7180e85]
+              - generic [ref=f7180e89]:
+                - generic [ref=f7180e90]:
+                  - generic [ref=f7180e91]:
+                    - paragraph [ref=f7180e92]: Premier Suite · 3 nights
+                    - paragraph [ref=f7180e93]: ₦165,000 per night
+                  - paragraph [ref=f7180e94]: ₦495,000
+                - generic [ref=f7180e95]:
+                  - generic [ref=f7180e96]:
+                    - paragraph [ref=f7180e97]: Breakfast for two
+                    - paragraph [ref=f7180e98]: Included in rate
+                  - paragraph [ref=f7180e99]: Included
+                - generic [ref=f7180e100]:
+                  - generic [ref=f7180e101]:
+                    - paragraph [ref=f7180e102]: Welcome drink
+                    - paragraph [ref=f7180e103]: Book direct benefit
+                  - paragraph [ref=f7180e104]: Included
+                - generic [ref=f7180e105]:
+                  - generic [ref=f7180e106]: Paid to date
+                  - generic [ref=f7180e107]: − ₦148,500
+              - generic [ref=f7180e108]:
+                - generic [ref=f7180e109]:
+                  - paragraph [ref=f7180e110]: Balance
+                  - paragraph [ref=f7180e111]: ₦346,500
+                  - paragraph [ref=f7180e112]: Due at check-in · no rush
+                - button "Pay securely" [ref=f7180e113]
+            - generic [ref=f7180e117]:
+              - generic [ref=f7180e118]:
+                - paragraph [ref=f7180e119]: Payment history
+                - paragraph [ref=f7180e120]: Receipts for every payment on this booking
+              - generic [ref=f7180e122]:
+                - generic [ref=f7180e127]:
+                  - paragraph [ref=f7180e128]: Paystack · card ending 4242
+                  - paragraph [ref=f7180e129]: 12 Nov 2026 · PAY-1001
+                - generic [ref=f7180e130]:
+                  - paragraph [ref=f7180e131]: ₦148,500
+                  - paragraph [ref=f7180e132]: Completed
+          - complementary [ref=f7180e133]:
+            - generic [ref=f7180e134]:
+              - paragraph [ref=f7180e135]: Before you arrive
+              - heading "A few useful things" [level=2] [ref=f7180e136]
+              - generic [ref=f7180e137]:
+                - generic [ref=f7180e143]:
+                  - paragraph [ref=f7180e144]: Check-in from 14:00
+                  - paragraph [ref=f7180e145]: Reception is open 24 hours. Early check-in is subject to availability.
+                - generic [ref=f7180e152]:
+                  - paragraph [ref=f7180e153]: Wi-Fi
+                  - paragraph [ref=f7180e154]: "Network: Aurelia Guest · Password: placed in your room."
+                - generic [ref=f7180e160]:
+                  - paragraph [ref=f7180e161]: Your welcome drink
+                  - paragraph [ref=f7180e162]: Redeem at The Gold Room, any evening of your stay.
+                - generic [ref=f7180e167]:
+                  - paragraph [ref=f7180e168]: Dinner at The Terrace
+                  - paragraph [ref=f7180e169]: Tables fill up. Reply to your confirmation email to reserve one.
+            - generic [ref=f7180e170]:
+              - paragraph [ref=f7180e171]: Need anything?
+              - paragraph [ref=f7180e172]: The front desk is a message away.
+              - paragraph [ref=f7180e173]: Airport transfer, a late checkout, flowers or a restaurant booking — just ask.
+              - link "Contact concierge" [ref=f7180e174] [cursor=pointer]:
+                - /url: /contact
+            - generic [ref=f7180e177]:
+              - paragraph [ref=f7180e178]: Cancellation policy
+              - paragraph [ref=f7180e179]: Free cancellation until 18 Nov 2026, 14:00. After that, the first night is charged. Your deposit is applied to the final bill.
+    - contentinfo [ref=f7180e180]:
+      - generic [ref=f7180e181]:
+        - paragraph [ref=f7180e182]: © 2026 Aurelia Hotel & Suites · Guest portal prototype
+        - generic [ref=f7180e183]:
+          - link "Privacy" [ref=f7180e184] [cursor=pointer]:
+            - /url: /contact
+          - link "Terms" [ref=f7180e185] [cursor=pointer]:
+            - /url: /contact
+          - generic [ref=f7180e186]: Sample data only
+  - region "Notifications alt+T"
+  - alert [ref=f7180e187]

@@ -77,12 +77,12 @@
 
 | Task | Dependencies | Status |
 |---|---|---|
-| Supabase SSR client and session refresh | Phase 3 | Not Started |
-| Auth pages, reset, staff invitations | Phase 3 | Not Started |
-| `requirePermission` and route guards | Auth | Not Started |
-| Design system integration and dashboard shell | Prototype approval | Not Started |
-| Error/loading/empty patterns, health endpoint | Foundation | Not Started |
-| Logging and error monitoring | Foundation | Not Started |
+| Supabase SSR client and session refresh | Phase 3 | Completed |
+| Auth pages, reset, staff invitations | Phase 3 | Completed |
+| `requirePermission` and route guards | Auth | Completed |
+| Design system integration and dashboard shell | Prototype approval | Completed |
+| Error/loading/empty patterns, health endpoint | Foundation | Completed |
+| Logging and error monitoring | Foundation | Completed |
 
 ## Phase 5 — Hotel core
 

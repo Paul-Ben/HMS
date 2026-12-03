@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Draft for approval · **Version:** 0.2 · **Date:** 22 November 2026
+**Status:** Approved for development · **Version:** 0.3 · **Date:** 22 November 2026
 **Approach:** phase-gated delivery. A phase is complete only when its exit criteria are evidenced in `TASKS.md`.
 
 ## 0. Gates
@@ -21,6 +21,8 @@
 
 **Exit criteria:** Documents reviewed; no unresolved blocker in the role matrix or booking/payment semantics; G0 recorded.
 
+**Evidence (22 November 2026):** G0 stakeholder sign-off recorded. Q1–Q30 provisional defaults remain accepted for dev work and must be reconfirmed before production.
+
 ## Phase 2 — Interactive prototype
 
 **Deliverables:** Next.js prototype with public site, booking wizard, guest portal and all staff dashboards; realistic sample data; responsive layouts; clickable critical workflows.
@@ -28,6 +30,8 @@
 **Dependencies:** Phase 1 decisions for deposit display, brand placeholders, role navigation.
 
 **Exit criteria:** Stakeholders review every dashboard on desktop and mobile; feedback collected; G1 recorded. No production backend work starts before G1.
+
+**Evidence (22 November 2026):** G1 stakeholder sign-off recorded for the prototype; no blocking feedback outstanding.
 
 ## Phase 3 — Database and backend foundation
 
@@ -44,13 +48,15 @@
 
 **Exit criteria:** Migrations apply cleanly from scratch; seed succeeds; concurrency test proves one winner for a contested room; RLS allow/deny suite green; G2 recorded.
 
-**Evidence (22 November 2026):** Migrations `0001`–`0017` applied from scratch on a temporary Supabase project with no copied data, then all 17 versions matched `supabase migration list`. `supabase/tests/rls.sql` passed 32 assertions, `supabase/tests/storage.sql` passed 15 assertions, and `supabase/tests/concurrency.sql` passed 14 assertions including one hold for a contested room and rejection of the second attempt. The temporary project and its local password file were deleted. This completes G2 evidence; stakeholder approval is still pending.
+**Evidence (22 November 2026):** Migrations `0001`–`0017` applied from scratch on a temporary Supabase project with no copied data, then all 17 versions matched `supabase migration list`. `supabase/tests/rls.sql` passed 32 assertions, `supabase/tests/storage.sql` passed 15 assertions, and `supabase/tests/concurrency.sql` passed 14 assertions including one hold for a contested room and rejection of the second attempt. The temporary project and its local password file were deleted. This completes G2 evidence; stakeholder sign-off was recorded on 22 November 2026.
 
 ## Phase 4 — Application foundation
 
 **Deliverables:** Supabase SSR client, session refresh, auth pages, password reset, invitations, protected route groups, `requirePermission`, design system integration, dashboard shell, error/empty/loading patterns, `/api/health`, logging.
 
 **Exit criteria:** Sign-in/out and session refresh work; unauthorised routes return 403; staff invite flow tested in dev; CI lint/typecheck/build green.
+
+**Evidence (22 November 2026):** Supabase SSR clients, proxy session refresh, auth pages/actions, callback, invite flow, permission guards, health endpoint, error/status/loading/empty patterns and structured logging are implemented. `npm run lint`, `npm run typecheck` and `npm run build` pass. Phase 4 stakeholder sign-off was recorded on 22 November 2026. Runtime UAT passed against the dev Supabase project: `/api/health` returned ok; anonymous `/account` and `/dashboard/owner` returned 401; manager sign-in reached `/dashboard/manager`; guest sign-in reached 403 on a manager dashboard; sign-out returned to `/login`; staff invite created an active receptionist profile in `front_desk`.
 
 ## Phase 5 — Hotel core
 

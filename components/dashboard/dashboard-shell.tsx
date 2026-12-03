@@ -14,6 +14,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import { signOutAction } from "@/app/auth-actions";
 import { Logo } from "@/components/shared/logo";
 import { NAV_SECTIONS, ROLES, roleFromPath } from "@/lib/roles";
 import { usePrototype } from "@/components/dashboard/prototype-provider";
@@ -122,9 +123,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           href="/"
           className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[11px] font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white"
         >
-          <LogOut className="size-3.5" />
-          Exit to public site
+          <ExternalLink className="size-3.5" />
+          Public site
         </Link>
+        <form action={signOutAction}>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[11px] font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="size-3.5" />
+            Sign out
+          </button>
+        </form>
         <div className="mt-2 flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2.5">
           <span className="size-1.5 rounded-full bg-emerald-400" />
           <p className="text-[10px] text-white/40">

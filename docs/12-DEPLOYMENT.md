@@ -1,6 +1,8 @@
 # Deployment, CI/CD and Operations
 
-**Status:** Draft for approval · **Version:** 0.1 · **Date:** 20 November 2026
+**Status:** Approved for execution · **Version:** 0.2 · **Date:** 22 November 2026
+
+**Execution guide:** [External deployment, payments, email and domain setup](./16-EXTERNAL-SETUP.md)
 
 ## 1. Environments
 
@@ -63,7 +65,7 @@ Rules:
 
 ### 2.4 Supabase
 
-- Two projects: `aurelia-hms-dev`, `aurelia-hms-prod` (plus a preview project or branching if the plan supports it).
+- Three projects: `aurelia-hms-dev`, `aurelia-hms-staging`, `aurelia-hms-prod` (or a preview project if the plan supports branching).
 - Enable RLS; verify exposed schemas; disable unnecessary extensions.
 - Auth: email/password enabled, email confirmation per policy, secure site URL, allowed redirect URLs, SMTP provider configured for production.
 - Storage: `public-media` (public), `guest-evidence`, `receipts`, `report-exports`, `staff-documents` (private).
@@ -216,9 +218,9 @@ jobs:
 
 ## 9. Launch checklist
 
-- [ ] G0–G4 approvals recorded.
-- [ ] Production Supabase project created, RLS enabled, seed applied.
-- [ ] All migrations applied; `supabase test db` green on production snapshot.
+- [x] G0–G2 and Phase 4 approvals recorded; G3–G4 pending.
+- [ ] Staging and production Supabase projects created, RLS enabled, seed applied.
+- [ ] All migrations applied; remote RLS/storage/concurrency suites green on staging and production.
 - [ ] Vercel production deployment green; domain and HTTPS verified.
 - [ ] Paystack live keys, webhook URL, signature verification and test transaction verified.
 - [ ] Email domain verified; test receipt/confirmation delivered.
@@ -232,8 +234,10 @@ jobs:
 
 ## 10. Current deployment blockers
 
-- GitHub repository and owner approval for creation/push.
-- Supabase project URLs, anon/service keys and access token.
+See [docs/16-EXTERNAL-SETUP.md](./16-EXTERNAL-SETUP.md) for the step-by-step execution runbook.
+
+- Vercel project connection and deployment permissions.
+- Supabase project URLs, anon/service keys and access token for the selected environment.
 - Paystack merchant test/live keys and webhook configuration.
 - Transactional email provider account and verified domain.
 - Final domain, hotel legal details and brand assets.

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SessionGuard } from "@/components/auth/session-guard";
+import { PageLoading } from "@/components/shared/page-loading";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { PrototypeProvider } from "@/components/dashboard/prototype-provider";
 
@@ -10,8 +13,12 @@ export const metadata: Metadata = {
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
-    <PrototypeProvider>
-      <DashboardShell>{children}</DashboardShell>
-    </PrototypeProvider>
+    <Suspense fallback={<PageLoading />}>
+      <SessionGuard>
+        <PrototypeProvider>
+          <DashboardShell>{children}</DashboardShell>
+        </PrototypeProvider>
+      </SessionGuard>
+    </Suspense>
   );
 }

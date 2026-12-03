@@ -1,0 +1,15 @@
+- generic [active] [ref=f7177e1]:
+  - main [ref=f7177e2]:
+    - generic [ref=f7177e3]:
+      - link "Aurelia Hotel & Suites home" [ref=f7177e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f7177e6]: A
+        - generic [ref=f7177e7]:
+          - generic [ref=f7177e8]: Aurelia
+          - generic [ref=f7177e9]: Hotel & Suites
+      - generic [ref=f7177e11]:
+        - paragraph [ref=f7177e12]: Secure access
+        - heading "Welcome back" [level=1] [ref=f7177e13]
+        - paragraph [ref=f7177e14]: Sign in to manage reservations, operations and your stay.
+  - region "Notifications alt+T"
+  - alert [ref=f7177e19]

@@ -1,0 +1,29 @@
+- generic [active] [ref=f7177e1]:
+  - generic [ref=f7177e34]:
+    - banner [ref=f7177e35]:
+      - generic [ref=f7177e36]:
+        - button "Open navigation" [ref=f7177e37]
+        - generic [ref=f7177e39]:
+          - paragraph [ref=f7177e40]:
+            - text: Dashboard
+            - generic [ref=f7177e41]: Read-only
+          - paragraph [ref=f7177e45]: Owner · Adebayo Johnson
+        - generic [ref=f7177e46]:
+          - link "Public site" [ref=f7177e47] [cursor=pointer]:
+            - /url: /
+          - button "Reset demo data" [ref=f7177e52]
+          - combobox "Switch role" [ref=f7177e57]:
+            - option "Owner" [selected]
+            - option "Manager"
+            - option "Receptionist"
+            - option "Housekeeping"
+            - option "Laundry"
+            - option "Kitchen"
+            - option "Bar"
+            - option "Waiter"
+            - option "Accountant"
+            - option "Inventory"
+          - generic [ref=f7177e58]: AJ
+    - main [ref=f7177e59]
+  - region "Notifications alt+T"
+  - alert [ref=f7177e19]: Welcome back

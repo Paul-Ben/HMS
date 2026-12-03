@@ -1,0 +1,337 @@
+- generic [active] [ref=f7179e1]:
+  - generic [ref=f7179e3]:
+    - banner [ref=f7179e4]:
+      - generic [ref=f7179e5]:
+        - button "Open navigation" [ref=f7179e6]
+        - generic [ref=f7179e8]:
+          - paragraph [ref=f7179e9]: Dashboard
+          - paragraph [ref=f7179e10]: Manager · Amara Osei
+        - generic [ref=f7179e11]:
+          - link "Public site" [ref=f7179e12] [cursor=pointer]:
+            - /url: /
+          - button "Reset demo data" [ref=f7179e17]
+          - combobox "Switch role" [ref=f7179e22]:
+            - option "Owner"
+            - option "Manager" [selected]
+            - option "Receptionist"
+            - option "Housekeeping"
+            - option "Laundry"
+            - option "Kitchen"
+            - option "Bar"
+            - option "Waiter"
+            - option "Accountant"
+            - option "Inventory"
+          - generic [ref=f7179e23]: AO
+    - main [ref=f7179e24]:
+      - generic [ref=f7179e25]:
+        - generic [ref=f7179e26]:
+          - generic [ref=f7179e27]:
+            - generic [ref=f7179e28]:
+              - paragraph [ref=f7179e29]: Operations desk
+              - generic [ref=f7179e30]: 10 open tickets
+            - heading "The day, in one place." [level=1] [ref=f7179e32]
+            - paragraph [ref=f7179e33]: Arrivals, departures, open tickets and the exceptions that need a decision before service gets busy.
+          - generic [ref=f7179e34]:
+            - link "Front desk" [ref=f7179e35] [cursor=pointer]:
+              - /url: /dashboard/receptionist
+            - link "Room care" [ref=f7179e38] [cursor=pointer]:
+              - /url: /dashboard/housekeeping
+        - generic [ref=f7179e44]:
+          - generic [ref=f7179e45]:
+            - paragraph [ref=f7179e47]: Arrivals expected
+            - paragraph [ref=f7179e52]: "6"
+            - paragraph [ref=f7179e54]: 2 VIP · 4 with balance
+          - generic [ref=f7179e55]:
+            - paragraph [ref=f7179e57]: In house
+            - paragraph [ref=f7179e64]: "7"
+            - paragraph [ref=f7179e66]: 2 departing today
+          - generic [ref=f7179e67]:
+            - paragraph [ref=f7179e69]: Open service tickets
+            - paragraph [ref=f7179e76]: "10"
+            - paragraph [ref=f7179e78]: 3 ready for delivery
+          - generic [ref=f7179e79]:
+            - paragraph [ref=f7179e81]: Pending transfers
+            - paragraph [ref=f7179e85]: "3"
+            - paragraph [ref=f7179e87]: ₦171,500
+        - generic [ref=f7179e88]:
+          - generic [ref=f7179e89]:
+            - generic [ref=f7179e90]:
+              - generic [ref=f7179e91]:
+                - heading "Arrivals to action" [level=2] [ref=f7179e92]
+                - paragraph [ref=f7179e93]: Check in when the room is ready and identity is confirmed.
+              - generic [ref=f7179e94]: 6 remaining
+            - table [ref=f7179e97]:
+              - rowgroup [ref=f7179e98]:
+                - row [ref=f7179e99]:
+                  - columnheader "Guest" [ref=f7179e100]
+                  - columnheader "Room" [ref=f7179e101]
+                  - columnheader "ETA" [ref=f7179e102]
+                  - columnheader "Balance" [ref=f7179e103]
+                  - columnheader "Action" [ref=f7179e104]
+              - rowgroup [ref=f7179e105]:
+                - row [ref=f7179e106]:
+                  - cell "AO Adaeze Okafor VIP Suite · 3 nights · 2 guests" [ref=f7179e107]:
+                    - generic [ref=f7179e108]:
+                      - generic [ref=f7179e109]: AO
+                      - generic [ref=f7179e110]:
+                        - generic [ref=f7179e111]:
+                          - paragraph [ref=f7179e112]: Adaeze Okafor
+                          - generic [ref=f7179e113]: VIP
+                        - paragraph [ref=f7179e114]: Suite · 3 nights · 2 guests
+                  - cell [ref=f7179e115]:
+                    - paragraph [ref=f7179e116]: "401"
+                    - paragraph [ref=f7179e117]: Available
+                  - cell "14:00" [ref=f7179e118]
+                  - cell [ref=f7179e119]:
+                    - paragraph [ref=f7179e120]: ₦346,500
+                    - paragraph [ref=f7179e121]: Due
+                  - cell [ref=f7179e122]:
+                    - button "Check in" [ref=f7179e123]
+                - row [ref=f7179e126]:
+                  - cell "TB Tunde Balogun Deluxe · 2 nights · 1 guests" [ref=f7179e127]:
+                    - generic [ref=f7179e128]:
+                      - generic [ref=f7179e129]: TB
+                      - generic [ref=f7179e130]:
+                        - paragraph [ref=f7179e132]: Tunde Balogun
+                        - paragraph [ref=f7179e133]: Deluxe · 2 nights · 1 guests
+                  - cell [ref=f7179e134]:
+                    - paragraph [ref=f7179e135]: "205"
+                    - paragraph [ref=f7179e136]: Available
+                  - cell "19:30" [ref=f7179e137]
+                  - cell [ref=f7179e138]:
+                    - paragraph [ref=f7179e139]: ₦0
+                    - paragraph [ref=f7179e140]: Settled
+                  - cell [ref=f7179e141]:
+                    - button "Check in" [ref=f7179e142]
+                - row [ref=f7179e145]:
+                  - cell "SM Sarah Mitchell Garden · 4 nights · 2 guests" [ref=f7179e146]:
+                    - generic [ref=f7179e147]:
+                      - generic [ref=f7179e148]: SM
+                      - generic [ref=f7179e149]:
+                        - paragraph [ref=f7179e151]: Sarah Mitchell
+                        - paragraph [ref=f7179e152]: Garden · 4 nights · 2 guests
+                  - cell [ref=f7179e153]:
+                    - paragraph [ref=f7179e154]: "302"
+                    - paragraph [ref=f7179e155]: Available
+                  - cell "15:15" [ref=f7179e156]
+                  - cell [ref=f7179e157]:
+                    - paragraph [ref=f7179e158]: ₦229,600
+                    - paragraph [ref=f7179e159]: Due
+                  - cell [ref=f7179e160]:
+                    - button "Check in" [ref=f7179e161]
+                - row [ref=f7179e164]:
+                  - cell "CE Chinedu Eze Classic · 1 nights · 1 guests" [ref=f7179e165]:
+                    - generic [ref=f7179e166]:
+                      - generic [ref=f7179e167]: CE
+                      - generic [ref=f7179e168]:
+                        - paragraph [ref=f7179e170]: Chinedu Eze
+                        - paragraph [ref=f7179e171]: Classic · 1 nights · 1 guests
+                  - cell [ref=f7179e172]:
+                    - paragraph [ref=f7179e173]: "104"
+                    - paragraph [ref=f7179e174]: Available
+                  - cell "16:00" [ref=f7179e175]
+                  - cell [ref=f7179e176]:
+                    - paragraph [ref=f7179e177]: ₦68,000
+                    - paragraph [ref=f7179e178]: Due
+                  - cell [ref=f7179e179]:
+                    - button "Check in" [ref=f7179e180]
+                - row [ref=f7179e183]:
+                  - cell "FY Fatima Yusuf VIP Penthouse · 2 nights · 2 guests" [ref=f7179e184]:
+                    - generic [ref=f7179e185]:
+                      - generic [ref=f7179e186]: FY
+                      - generic [ref=f7179e187]:
+                        - generic [ref=f7179e188]:
+                          - paragraph [ref=f7179e189]: Fatima Yusuf
+                          - generic [ref=f7179e190]: VIP
+                        - paragraph [ref=f7179e191]: Penthouse · 2 nights · 2 guests
+                  - cell [ref=f7179e192]:
+                    - paragraph [ref=f7179e193]: PH1
+                    - paragraph [ref=f7179e194]: Available
+                  - cell "13:30" [ref=f7179e195]
+                  - cell [ref=f7179e196]:
+                    - paragraph [ref=f7179e197]: ₦0
+                    - paragraph [ref=f7179e198]: Settled
+                  - cell [ref=f7179e199]:
+                    - button "Check in" [ref=f7179e200]
+                - row [ref=f7179e203]:
+                  - cell "JA James Adeyemi Deluxe · 3 nights · 1 guests" [ref=f7179e204]:
+                    - generic [ref=f7179e205]:
+                      - generic [ref=f7179e206]: JA
+                      - generic [ref=f7179e207]:
+                        - paragraph [ref=f7179e209]: James Adeyemi
+                        - paragraph [ref=f7179e210]: Deluxe · 3 nights · 1 guests
+                  - cell [ref=f7179e211]:
+                    - paragraph [ref=f7179e212]: "201"
+                    - paragraph [ref=f7179e213]: Available
+                  - cell "14:45" [ref=f7179e214]
+                  - cell [ref=f7179e215]:
+                    - paragraph [ref=f7179e216]: ₦199,500
+                    - paragraph [ref=f7179e217]: Due
+                  - cell [ref=f7179e218]:
+                    - button "Check in" [ref=f7179e219]
+          - generic [ref=f7179e222]:
+            - generic [ref=f7179e224]:
+              - heading "Exceptions" [level=2] [ref=f7179e225]
+              - paragraph [ref=f7179e226]: Items that need a decision
+            - generic [ref=f7179e230]:
+              - generic [ref=f7179e231]:
+                - generic [ref=f7179e232]:
+                  - generic [ref=f7179e233]:
+                    - paragraph [ref=f7179e234]: James Adeyemi
+                    - paragraph [ref=f7179e235]: TRF-90211 · Ifeoma Nwankwo
+                  - generic [ref=f7179e236]: ₦85,500
+                - button "Review transfer" [ref=f7179e238]
+              - generic [ref=f7179e241]:
+                - generic [ref=f7179e242]:
+                  - generic [ref=f7179e243]:
+                    - paragraph [ref=f7179e244]: Michael Obi
+                    - paragraph [ref=f7179e245]: TRF-90218 · Ifeoma Nwankwo
+                  - generic [ref=f7179e246]: ₦36,000
+                - button "Review transfer" [ref=f7179e248]
+              - generic [ref=f7179e251]:
+                - generic [ref=f7179e252]:
+                  - generic [ref=f7179e253]:
+                    - paragraph [ref=f7179e254]: David Okon
+                    - paragraph [ref=f7179e255]: TRF-90225 · Ifeoma Nwankwo
+                  - generic [ref=f7179e256]: ₦50,000
+                - button "Review transfer" [ref=f7179e258]
+              - generic [ref=f7179e264]:
+                - paragraph [ref=f7179e265]: Grace Adeleke departs with a balance
+                - paragraph [ref=f7179e266]: Room 102 · ₦127,500 outstanding
+              - generic [ref=f7179e272]:
+                - paragraph [ref=f7179e273]: 3 stock items below reorder
+                - paragraph [ref=f7179e274]: Sparkling water, Fresh tilapia, Eggs.
+              - generic [ref=f7179e280]:
+                - paragraph [ref=f7179e281]: 2 expenses awaiting approval
+                - paragraph [ref=f7179e282]: ₦193,000 submitted for review.
+        - generic [ref=f7179e283]:
+          - link [ref=f7179e284] [cursor=pointer]:
+            - /url: /dashboard/kitchen
+            - paragraph [ref=f7179e293]: Kitchen
+            - generic [ref=f7179e294]:
+              - paragraph [ref=f7179e295]: "5"
+              - paragraph [ref=f7179e296]: open
+            - paragraph [ref=f7179e297]: 1 ready for next step
+          - link [ref=f7179e298] [cursor=pointer]:
+            - /url: /dashboard/bar
+            - paragraph [ref=f7179e308]: Bar
+            - generic [ref=f7179e309]:
+              - paragraph [ref=f7179e310]: "4"
+              - paragraph [ref=f7179e311]: open
+            - paragraph [ref=f7179e312]: 1 ready for next step
+          - link [ref=f7179e313] [cursor=pointer]:
+            - /url: /dashboard/laundry
+            - paragraph [ref=f7179e320]: Laundry
+            - generic [ref=f7179e321]:
+              - paragraph [ref=f7179e322]: "4"
+              - paragraph [ref=f7179e323]: open
+            - paragraph [ref=f7179e324]: 1 ready for next step
+          - link [ref=f7179e325] [cursor=pointer]:
+            - /url: /dashboard/housekeeping
+            - paragraph [ref=f7179e335]: Housekeeping
+            - generic [ref=f7179e336]:
+              - paragraph [ref=f7179e337]: "4"
+              - paragraph [ref=f7179e338]: open
+            - paragraph [ref=f7179e339]: 1 ready for next step
+        - generic [ref=f7179e340]:
+          - generic [ref=f7179e341]:
+            - generic [ref=f7179e343]:
+              - heading "Occupancy by floor" [level=2] [ref=f7179e344]
+              - paragraph [ref=f7179e345]: Live room state
+            - generic [ref=f7179e347]:
+              - generic [ref=f7179e349]:
+                - generic [ref=f7179e350]: First floor
+                - generic [ref=f7179e351]: 1/7 · 4 ready
+              - generic [ref=f7179e355]:
+                - generic [ref=f7179e356]: Second floor
+                - generic [ref=f7179e357]: 2/7 · 4 ready
+              - generic [ref=f7179e361]:
+                - generic [ref=f7179e362]: Third floor
+                - generic [ref=f7179e363]: 2/6 · 2 ready
+              - generic [ref=f7179e367]:
+                - generic [ref=f7179e368]: Fourth floor
+                - generic [ref=f7179e369]: 2/4 · 2 ready
+              - generic [ref=f7179e373]:
+                - generic [ref=f7179e374]: Penthouse
+                - generic [ref=f7179e375]: 0/1 · 1 ready
+          - generic [ref=f7179e377]:
+            - generic [ref=f7179e379]:
+              - heading "On duty" [level=2] [ref=f7179e380]
+              - paragraph [ref=f7179e381]: Today's shift board
+            - generic [ref=f7179e383]:
+              - generic [ref=f7179e384]:
+                - generic [ref=f7179e385]: IN
+                - generic [ref=f7179e386]:
+                  - paragraph [ref=f7179e387]: Ifeoma Nwankwo
+                  - paragraph [ref=f7179e388]: Front desk · 07:00–19:00
+                - generic [ref=f7179e389]: On duty
+              - generic [ref=f7179e391]:
+                - generic [ref=f7179e392]: CT
+                - generic [ref=f7179e393]:
+                  - paragraph [ref=f7179e394]: Chef Tobi Adebayo
+                  - paragraph [ref=f7179e395]: Kitchen · 06:00–16:00
+                - generic [ref=f7179e396]: On duty
+              - generic [ref=f7179e398]:
+                - generic [ref=f7179e399]: KM
+                - generic [ref=f7179e400]:
+                  - paragraph [ref=f7179e401]: Kunle Martins
+                  - paragraph [ref=f7179e402]: Bar · 12:00–00:00
+                - generic [ref=f7179e403]: On duty
+              - generic [ref=f7179e405]:
+                - generic [ref=f7179e406]: MA
+                - generic [ref=f7179e407]:
+                  - paragraph [ref=f7179e408]: Mercy Adeyemi
+                  - paragraph [ref=f7179e409]: Housekeeping · 08:00–17:00
+                - generic [ref=f7179e410]: On duty
+              - generic [ref=f7179e412]:
+                - generic [ref=f7179e413]: EB
+                - generic [ref=f7179e414]:
+                  - paragraph [ref=f7179e415]: Esther Bello
+                  - paragraph [ref=f7179e416]: Laundry · 08:00–17:00
+                - generic [ref=f7179e417]: Break
+              - generic [ref=f7179e419]:
+                - generic [ref=f7179e420]: BA
+                - generic [ref=f7179e421]:
+                  - paragraph [ref=f7179e422]: Bola Ajayi
+                  - paragraph [ref=f7179e423]: Accounts · 09:00–18:00
+                - generic [ref=f7179e424]: On duty
+          - generic [ref=f7179e426]:
+            - generic [ref=f7179e427]:
+              - generic [ref=f7179e428]:
+                - heading "Activity" [level=2] [ref=f7179e429]
+                - paragraph [ref=f7179e430]: Latest recorded actions
+              - link "Owner view" [ref=f7179e431] [cursor=pointer]:
+                - /url: /dashboard/owner
+            - generic [ref=f7179e433]:
+              - generic [ref=f7179e436]:
+                - paragraph [ref=f7179e437]: Deposit received for Adaeze Okafor · ₦148,500
+                - generic [ref=f7179e438]:
+                  - paragraph [ref=f7179e439]: 09:14
+                  - generic [ref=f7179e440]: Payment
+              - generic [ref=f7179e444]:
+                - paragraph [ref=f7179e445]: Transfer submitted by Ifeoma Nwankwo · awaiting verification
+                - generic [ref=f7179e446]:
+                  - paragraph [ref=f7179e447]: 09:42
+                  - generic [ref=f7179e448]: Finance
+              - generic [ref=f7179e452]:
+                - paragraph [ref=f7179e453]: Room 306 checked out · housekeeping notified
+                - generic [ref=f7179e454]:
+                  - paragraph [ref=f7179e455]: 10:06
+                  - generic [ref=f7179e456]: Ops
+              - generic [ref=f7179e460]:
+                - paragraph [ref=f7179e461]: Low stock alert · Fresh tilapia below reorder point
+                - generic [ref=f7179e462]:
+                  - paragraph [ref=f7179e463]: 10:22
+                  - generic [ref=f7179e464]: Alert
+              - generic [ref=f7179e468]:
+                - paragraph [ref=f7179e469]: Laundry collected from Room 203
+                - generic [ref=f7179e470]:
+                  - paragraph [ref=f7179e471]: 10:48
+                  - generic [ref=f7179e472]: Ops
+              - generic [ref=f7179e476]:
+                - paragraph [ref=f7179e477]: Payment verified for Ngozi Nwosu · ₦60,000 cash
+                - generic [ref=f7179e478]:
+                  - paragraph [ref=f7179e479]: 11:05
+                  - generic [ref=f7179e480]: Payment
+  - region "Notifications alt+T"
+  - alert [ref=f7179e482]
